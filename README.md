@@ -27,6 +27,14 @@ Use it from a Pulumi C# program (`Pulumi.Deployment.RunAsync`).
 
 `Cidr.Subnet(block, n)` gives the n-th /20 of a block; `Policies` writes IAM documents.
 
+## Roles and deployments
+
+Every role Keel creates sits under the IAM path `/keel/` (`Roles.Path`), so a deploy role can be allowed to manage those roles and no others.
+
+The deploy role itself sits under `/keel-deploy/` (`Roles.DeployPath`), so a deployment can't change the role it runs as. Create it from a separate stack that a person runs, never from the stack CI deploys.
+
+Keep production in its own AWS account: a deploy role that manages roles can grant a task anything in its account.
+
 ## Example
 
 ```csharp

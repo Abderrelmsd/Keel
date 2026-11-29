@@ -160,6 +160,9 @@ public class AwsComponentTests
         // The execution role reads parameters below the cluster's path only.
         var policies = Of(resources, "aws:iam/rolePolicy:RolePolicy").Select(p => (string)p.Inputs["policy"]).ToList();
         Assert.Contains(policies, p => p.Contains("parameter/myapp/staging/*", StringComparison.Ordinal));
+
+        // Every role sits under Keel's path, where a deploy role may manage roles.
+        Assert.All(Of(resources, "aws:iam/role:Role"), r => Assert.Equal(Roles.Path, r.Inputs["path"]));
     }
 
     [Fact]
@@ -199,6 +202,7 @@ public class AwsComponentTests
         Assert.Equal("sts.amazonaws.com", condition.GetProperty("token.actions.githubusercontent.com:aud").GetString());
         Assert.Equal(["repo:example-org/myapp:ref:refs/heads/main"], condition.GetProperty("token.actions.githubusercontent.com:sub").EnumerateArray().Select(e => e.GetString()));
         Assert.Single(Of(resources, "aws:iam/openIdConnectProvider:OpenIdConnectProvider"));
+        Assert.Equal(Roles.DeployPath, role["path"]);
     }
 
     [Theory]

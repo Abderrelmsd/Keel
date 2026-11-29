@@ -58,6 +58,7 @@ public sealed class GitHubDeployRole : ComponentResource
         var subjects = args.Subjects.Select(s => $"repo:{args.Repository}:{s}").ToArray();
         var role = new Iam.Role(name, new Iam.RoleArgs
         {
+            Path = Roles.DeployPath,
             MaxSessionDuration = 3600,
             AssumeRolePolicy = provider.ToOutput().Apply(arn => JsonSerializer.Serialize(new
             {

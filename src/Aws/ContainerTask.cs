@@ -54,6 +54,7 @@ public sealed class ContainerTask : ComponentResource
         var child = new CustomResourceOptions { Parent = this };
         var role = new Iam.Role($"{name}-task", new Iam.RoleArgs
         {
+            Path = Roles.Path,
             AssumeRolePolicy = Policies.AssumedBy("ecs-tasks.amazonaws.com"),
             Tags = Tags.Named($"{name}-task"),
         }, child);

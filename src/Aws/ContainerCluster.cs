@@ -66,6 +66,7 @@ public sealed class ContainerCluster : ComponentResource
 
         var execution = new Iam.Role($"{name}-execution", new Iam.RoleArgs
         {
+            Path = Roles.Path,
             AssumeRolePolicy = Policies.AssumedBy("ecs-tasks.amazonaws.com"),
             Tags = Tags.Named($"{name}-execution"),
         }, child);
