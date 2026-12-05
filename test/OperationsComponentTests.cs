@@ -188,6 +188,23 @@ public class OperationsComponentTests
         Assert.Equal("arn:aws:kms:eu-central-1:1:key/k", Assert.Single(Of(resources, "aws:rds/cluster:Cluster")).Inputs["kmsKeyId"]);
     }
 
+    [Fact]
+    public async Task A_data_key_rotates_and_lets_the_backup_account_use_it_but_not_manage_it()
+    {
+        var resources = await Mocks.RunAsync(() => _ = new DataKey("data", new DataKeyArgs { ShareWithAccounts = ["210987654321"] }));
+
+        var key = Assert.Single(Of(resources, "aws:kms/key:Key")).Inputs;
+        Assert.True((bool)key["enableKeyRotation"]);
+        using var policy = System.Text.Json.JsonDocument.Parse((string)key["policy"]);
+        var statements = policy.RootElement.GetProperty("Statement").EnumerateArray().ToDictionary(s => s.GetProperty("Sid").GetString()!);
+        Assert.Equal($"arn:aws:iam::{Mocks.Account}:root", statements["OwnAccount"].GetProperty("Principal").GetProperty("AWS").GetString());
+        var shared = statements["SharedUse"];
+        Assert.Equal(["arn:aws:iam::210987654321:root"], shared.GetProperty("Principal").GetProperty("AWS").EnumerateArray().Select(a => a.GetString()));
+        Assert.DoesNotContain("kms:*", shared.GetProperty("Action").EnumerateArray().Select(a => a.GetString()));
+        Assert.Equal(2, DataKey.Policy("1", []).Split("Sid").Length);
+        await Assert.ThrowsAnyAsync<Exception>(() => Mocks.RunAsync(() => _ = new DataKey("data", new DataKeyArgs { ShareWithAccounts = ["12"] })));
+    }
+
     private static List<MockResourceArgs> Of(IReadOnlyList<MockResourceArgs> resources, string type) => [.. resources.Where(r => r.Type == type)];
 
     private static ImmutableDictionary<string, object> First(object list) => (ImmutableDictionary<string, object>)((ImmutableArray<object>)list)[0];

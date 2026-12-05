@@ -25,6 +25,7 @@ Use it from a Pulumi C# program (`Pulumi.Deployment.RunAsync`).
 | `RedisCache` | An ElastiCache (Redis or Valkey) replication group | Private subnets, encrypted at rest and in transit (clients use TLS), only the client security groups admitted; `Nodes = 2` or more fails over across zones |
 | `BackupPlan` | AWS Backup for the named resources | Vault with a customer-managed key, daily backup kept 35 days, optional copy to a vault in another account (`CopyToVaultArn`), failed backups, copies and restores notified |
 | `Alarms` | An alarm topic with e-mail subscribers; `Metric(...)` adds a CloudWatch alarm, `Uptime(name, host, path)` an external HTTPS check | Notifies on alarm and recovery; uptime checks run from several regions every 30 s and alarm in us-east-1 (where their metrics live); AWS Backup may publish to the topic |
+| `DataKey` | A customer-managed KMS key for stored data (a database, a backup vault) | Yearly rotation, 30-day deletion window; `ShareWithAccounts` lets a backup account use it (needed for cross-account copies) but not manage it |
 | `RootKey` | One customer-managed KMS key that wraps the application's own root key | Yearly rotation, 30-day deletion window |
 | `GitHubDeployRole` | The role GitHub Actions assumes through OIDC | Only the named repository's named branches or environments (no wildcards); one-hour sessions; no stored keys |
 
