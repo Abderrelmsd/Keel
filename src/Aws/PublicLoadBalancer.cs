@@ -103,12 +103,16 @@ public sealed class PublicLoadBalancer : ComponentResource
         }, child);
 
         DnsName = balancer.DnsName;
+        ArnSuffix = balancer.ArnSuffix;
         SecurityGroupId = group.Id;
         RegisterOutputs(new Dictionary<string, object?> { ["dnsName"] = DnsName });
     }
 
     /// <summary>The address the DNS records (proxied through the front door) point at.</summary>
     public Output<string> DnsName { get; }
+
+    /// <summary>The CloudWatch dimension LoadBalancer (app/name/id).</summary>
+    public Output<string> ArnSuffix { get; }
 
     /// <summary>Services allow their port from this group.</summary>
     public Output<string> SecurityGroupId { get; }

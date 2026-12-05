@@ -36,6 +36,12 @@ internal sealed class Mocks : IMocks
         if (args.Type == "aws:lb/loadBalancer:LoadBalancer")
         {
             outputs["dnsName"] = $"{args.Name}.elb.mock";
+            outputs["arnSuffix"] = $"app/{args.Name}/0123456789abcdef";
+        }
+
+        if (args.Type == "aws:elasticache/replicationGroup:ReplicationGroup")
+        {
+            outputs["primaryEndpointAddress"] = $"master.{args.Name}.cache.mock";
         }
 
         if (args.Type == "aws:ecr/repository:Repository")

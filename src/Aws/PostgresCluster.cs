@@ -34,6 +34,12 @@ public sealed class PostgresClusterArgs
 
     public int BackupRetentionDays { get; init; } = 7;
 
+    /// <summary>
+    /// A customer-managed key for the storage; left out, AWS's own RDS key. Backups copied to another account need a
+    /// customer-managed key that account may use.
+    /// </summary>
+    public Input<string>? KmsKeyArn { get; init; }
+
     /// <summary>Production keeps deletion protection and a final snapshot; throwaway stacks turn both off.</summary>
     public bool Protect { get; init; } = true;
 }
@@ -90,6 +96,7 @@ public sealed class PostgresCluster : ComponentResource
             ManageMasterUserPassword = true,
             IamDatabaseAuthenticationEnabled = true,
             StorageEncrypted = true,
+            KmsKeyId = args.KmsKeyArn!,
             DbSubnetGroupName = subnets.Name,
             VpcSecurityGroupIds = { group.Id },
             BackupRetentionPeriod = args.BackupRetentionDays,
@@ -119,6 +126,7 @@ public sealed class PostgresCluster : ComponentResource
             }, child);
         }
 
+        Arn = cluster.Arn;
         Endpoint = cluster.Endpoint;
         ReaderEndpoint = cluster.ReaderEndpoint;
         ClusterResourceId = cluster.ClusterResourceId;
@@ -131,6 +139,12 @@ public sealed class PostgresCluster : ComponentResource
             ["masterSecretArn"] = MasterSecretArn,
         });
     }
+
+    /// <summary>The cluster's ARN (for backup plans and alarms).</summary>
+    public Output<string> Arn { get; }
+
+    /// <summary>The cluster's identifier (the CloudWatch dimension DBClusterIdentifier).</summary>
+    public Output<string> ClusterIdentifier => Arn.Apply(arn => arn[(arn.LastIndexOf(':') + 1)..]);
 
     /// <summary>The writer's address.</summary>
     public Output<string> Endpoint { get; }

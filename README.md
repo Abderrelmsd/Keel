@@ -15,13 +15,16 @@ Use it from a Pulumi C# program (`Pulumi.Deployment.RunAsync`).
 | Component | What it builds | Defaults that matter |
 | --- | --- | --- |
 | `Network` | A VPC with a public and a private /20 subnet per zone, an internet gateway, NAT and the S3 gateway endpoint | No subnet gives public addresses; one NAT gateway (`NatGateways` for one per zone) |
-| `PostgresCluster` | Aurora PostgreSQL Serverless v2 (pgvector included) | Encrypted, never public, IAM database authentication, master password generated and kept by AWS in Secrets Manager, only the client security groups admitted; `MinCapacity = 0` pauses after `SecondsUntilAutoPause`; `Protect` keeps deletion protection and a final snapshot |
+| `PostgresCluster` | Aurora PostgreSQL Serverless v2 (pgvector included) | Encrypted (`KmsKeyArn` for a customer-managed key, needed to copy backups to another account), never public, IAM database authentication, master password generated and kept by AWS in Secrets Manager, only the client security groups admitted; `MinCapacity = 0` pauses after `SecondsUntilAutoPause`; `Protect` keeps deletion protection and a final snapshot |
 | `PublicLoadBalancer` | An application load balancer; `Route(name, hosts, port, healthPath)` adds a target group by host name | Only Cloudflare's ranges admitted (`Cloudflare.Ipv4`/`Ipv6`, overridable), HTTPS with TLS 1.2+ (`ELBSecurityPolicy-TLS13-1-2-2021-06`), HTTP redirects, invalid headers dropped, unknown hosts get 404 |
 | `ContainerCluster` | An ECS cluster (Fargate and Fargate Spot), a private DNS namespace, a log group and the execution role | The execution role reads Parameter Store only under `ParameterPath` |
 | `ContainerTask` | A Fargate task definition with its own task role | ARM64; plain settings in `Environment`, secrets as Parameter Store references in `Parameters`; the task role gets only `TaskPolicy` |
 | `ContainerService` | A Fargate service for a task, optionally behind the load balancer or under a discovery name | Private subnets, no public address, its port only from `AllowFromSecurityGroupIds`, rolling deployments that roll back on failure, no `execute-command` |
 | `ContainerRegistry` | An ECR repository | Immutable tags, scan on push, the newest 30 images kept |
-| `Bucket` | An S3 bucket | Public access blocked, owner-enforced, encrypted, versioned, TLS required |
+| `Bucket` | An S3 bucket (`region` for one outside the stack's region); `ReplicateTo(other)` replicates new objects and deletions to a bucket in another region | Public access blocked, owner-enforced, encrypted, versioned, TLS required; the replication role writes only the replica |
+| `RedisCache` | An ElastiCache (Redis or Valkey) replication group | Private subnets, encrypted at rest and in transit (clients use TLS), only the client security groups admitted; `Nodes = 2` or more fails over across zones |
+| `BackupPlan` | AWS Backup for the named resources | Vault with a customer-managed key, daily backup kept 35 days, optional copy to a vault in another account (`CopyToVaultArn`), failed backups, copies and restores notified |
+| `Alarms` | An alarm topic with e-mail subscribers; `Metric(...)` adds a CloudWatch alarm, `Uptime(name, host, path)` an external HTTPS check | Notifies on alarm and recovery; uptime checks run from several regions every 30 s and alarm in us-east-1 (where their metrics live); AWS Backup may publish to the topic |
 | `RootKey` | One customer-managed KMS key that wraps the application's own root key | Yearly rotation, 30-day deletion window |
 | `GitHubDeployRole` | The role GitHub Actions assumes through OIDC | Only the named repository's named branches or environments (no wildcards); one-hour sessions; no stored keys |
 
