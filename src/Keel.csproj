@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RepositoryUrl>https://github.com/Abderrelmsd/Keel</RepositoryUrl>
     <PackageProjectUrl>https://github.com/Abderrelmsd/Keel</PackageProjectUrl>
-    <PackageId>Keel</PackageId>
+    <PackageId>abderrelmsd.Keel</PackageId>
     <Description>Infrastructure components on Pulumi (C#): network, PostgreSQL, container services, load balancer, registry, bucket (with cross-region replication), Redis cache, backup plans, alarms and uptime checks, root key and CI deploy role, AWS first, secure by default.</Description>
     <PackageTags>dotnet;csharp;pulumi;aws;infrastructure-as-code;iac</PackageTags>
     <RootNamespace>Keel</RootNamespace>
