@@ -5,7 +5,7 @@ Infrastructure components on [Pulumi](https://www.pulumi.com/) (C#), secure by d
 ## Install
 
 ```
-dotnet add package abderrelmsd.Keel
+dotnet add package Abderrelmsd.Keel
 ```
 
 Use it from a Pulumi C# program (`Pulumi.Deployment.RunAsync`).
