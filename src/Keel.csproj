@@ -8,11 +8,11 @@
     <RootNamespace>Keel</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Pulumi" Version="3.121.0" />
-    <PackageReference Include="Pulumi.Aws" Version="7.55.0" />
+    <PackageReference Include="Pulumi" Version="3.122.1" />
+    <PackageReference Include="Pulumi.Aws" Version="7.58.0" />
     <!-- Pulumi brings OpenTelemetry 1.9.0, which has advisories GHSA-g94r-2vxg-569j and GHSA-4625-4j76-fww9. -->
-    <PackageReference Include="OpenTelemetry.Api" Version="1.21.0" />
-    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
+    <PackageReference Include="OpenTelemetry.Api" Version="1.22.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Keel.Tests" />
